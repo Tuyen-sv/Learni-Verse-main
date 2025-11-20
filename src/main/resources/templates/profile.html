@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+  <meta charset="UTF-8">
+  <title>Profile Page</title>
+  <link rel="stylesheet" th:href="@{/css/style.css}">
+  <link rel="stylesheet" th:href="@{/css/userHP.css}">
+  <link rel="stylesheet" th:href="@{/css/Header_Footer.css}">
+  <link rel="stylesheet" th:href="@{/css/course_overview.css}">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body style="background-color: #f8f9fa;">
+<div th:replace="~{/fragments/header_nav.html :: headerNavCombo}"></div>
+<div style="padding-bottom: 5%; margin-block: 5%;">
+  <div class="unit-detail-container" style="display: flex;">
+    <div class="profile-info">
+      <div class="name-title">
+        <div>
+          <h2 th:text="${user?.fullName ?: 'N/A'}">Jeremy Rose</h2>
+          <div class="job" th:text="${userInfo?.position ?: 'N/A'}"></div>
+        </div>
+      </div>
+      <div class="tabs">
+        <div class="active">About</div>
+      </div>
+      <div class="section">
+        <h4>Work</h4>
+        <p th:if="${#strings.isEmpty(organization)}">N/A</p>
+        <p th:if="${!#strings.isEmpty(organization)}">
+          <span class="label" th:text="${organization}"></span>
+          <span class="tag">Primary</span><br>
+        </p>
+      </div>
+      <div class="section">
+        <h4>Contact Information</h4>
+        <p><span class="label">Phone:</span> <span th:text="${userInfo?.phoneNumber ?: 'N/A'}"></span></p>
+        <p><span class="label">Address:</span><span th:text="${userInfo?.address ?: 'N/A'}"></span></p>
+        <p><span class="label">E-mail:</span> <span th:text="${userInfo?.email ?: 'N/A'}"></span></p>
+      </div>
+
+      <div class="section">
+        <h4>Basic Information</h4>
+        <p><span class="label">Birthday:</span> <span th:text="${userInfo?.dob ?: 'N/A'}"></span></p>
+        <p><span class="label">Place of birth:</span> <span th:text="${userInfo?.pob ?: 'N/A'}"></span></p>
+        <p><span class="label">Gender:</span> <span th:text="${userInfo?.gender ?: 'N/A'}"></span></p>
+      </div>
+
+      <button class="dashboard-button" id="editBtn" style="margin-top: 20px;margin-inline: 0;">Edit Profile</button>
+    </div>
+  </div>
+
+  <!-- ✨ Modal with Thymeleaf form -->
+  <div class="edit-modal" id="editModal">
+    <div class="modal-content">
+      <span class="close" id="closeModal">&times;</span>
+      <h3>Edit Profile</h3>
+      <form class="edit-form" th:action="@{/edit-profile}" th:object="${userInfo}" method="post">
+        <label>Name:</label>
+        <input type="text" name="fullName" th:value="${user?.fullName ?: ''}"><br>
+
+        <label>Email:</label>
+        <input type="email" th:field="*{email}" autocomplete="off" minlength="3" maxlength="100" pattern="^[A-Za-z0-9 ]+$"
+               title="Only letters and numbers are allowed" placeholder="Unit title"><br>
+
+        <label>Birthday:</label>
+        <input type="date" th:field="*{dob}" autocomplete="off" minlength="3" maxlength="100" pattern="^[A-Za-z0-9 ]+$"
+               title="Only letters and numbers are allowed" placeholder="Unit title"><br>
+        <label>Place of birth:</label>
+        <input type="text" th:field="*{pob}" autocomplete="off"><br>
+        <label>Address:</label>
+        <input type="text" th:field="*{address}" autocomplete="off" minlength="3" maxlength="100" pattern="^[A-Za-z0-9 ]+$"
+               title="Only letters and numbers are allowed" placeholder="Unit title"><br>
+        <label>Phone:</label>
+        <input type="text" th:field="*{phoneNumber}" autocomplete="off" minlength="3" maxlength="100" pattern="^[A-Za-z0-9 ]+$"
+               title="Only letters and numbers are allowed" placeholder="Unit title"><br>
+        <label>Gender:</label>
+        <select th:field="*{gender}" style="padding: 8px; font-size: 16px; border-radius: 5px; border: 1px solid #ccc;margin-bottom: 30px;">
+          <option value="">Select gender</option>
+          <option value="Male">Male</option>
+          <option value="Female">Female</option>
+          <option value="Other">Other</option>
+        </select>
+        <label>Position:</label>
+        <input type="text" th:field="*{position}" autocomplete="off" minlength="3" maxlength="100" pattern="^[A-Za-z0-9 ]+$"
+               title="Only letters and numbers are allowed" placeholder="Unit title"><br>
+        <label>Organization:</label>
+        <input type="text" th:field="*{organization}" autocomplete="off" minlength="3" maxlength="100" pattern="^[A-Za-z0-9 ]+$"
+               title="Only letters and numbers are allowed" placeholder="Unit title"><br>
+
+        <button type="submit" class="dashboard-button" style="padding: 10px;">Save Changes</button>
+      </form>
+    </div>
+  </div>
+</div>
+
+<div th:replace="~{/fragments/header_nav.html :: footer}"></div>
+</body>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+        const userIcon = document.getElementById("user-icon");
+        const userPopup = document.getElementById("user-popup");
+
+        userIcon.addEventListener("click", ()=> {
+            userPopup.classList.toggle("show");
+        });
+
+
+        document.addEventListener("click", function (event) {
+            if (!userPopup.contains(event.target) && !userIcon.contains(event.target)) {
+                userPopup.classList.remove("show");
+            }
+        });
+    });
+  const modal = document.getElementById("editModal");
+const openBtn = document.getElementById("editBtn");
+const closeBtn = document.getElementById("closeModal");
+
+openBtn.onclick = () => modal.style.display = "flex";
+closeBtn.onclick = () => modal.style.display = "none";
+
+</script>
+</html>
+

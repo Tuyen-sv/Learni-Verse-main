@@ -1,0 +1,176 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cart</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/userHP.css}">
+    <link rel="stylesheet" th:href="@{/css/Header_Footer.css}">
+    <link rel="stylesheet" th:href="@{/css/course_overview.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body style="background-color: #f8f9fa;">
+<div th:replace="~{/fragments/header_nav.html :: headerNavCombo}"></div>
+<div style="width: 90%;
+    justify-self: center;padding-bottom: 5%;">
+    <h1 class="cart-header title">Shopping Cart</h1>
+    <p class="cart-header course-num">2 courses in cart</p>
+    <!-- CART TABLE -->
+    <div class="cart-section">
+        <div class="cart-container">
+            <div th:each="course : ${CartList}" class="cart-item">
+                <a class="cart-img-container" th:href="@{/course-detail(courseId=${course.getCourse().courseId})}">
+                    <img th:src="@{'/courseImg/' + ${course.getCourse.courseImage}}" alt="Course Image" style="max-height:200px; object-fit:cover;">
+                </a>
+                <div class="cart-text-container">
+                    <a class="related-course-name" th:text="${course.getCourse.courseName}">Course Name</a>
+                    <p class="author" th:text="${course.getCourse.getTeaches[0].getTutor.getUser.fullName}">Author
+                        Name</p>
+                    <div class="remove-container">
+                        <form method="post" th:action="@{/delete-cart-item(cartId=${course.cardId})}">
+                            <button class="remove-btn" type="submit">Remove</button>
+                        </form>
+                        <p class="related-course-price" th:text="'$ ' + ${course.getCourse.price}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Puchasing section -->
+        <div class="cart-purchasing-section">
+            <h2>Total:</h2>
+            <p class="price"></p>
+            <form th:method="post" th:action="@{/submit-order}">
+                <input type="hidden" name="amount"
+                       th:value="100000">
+                <input type="hidden" name="orderInfo"
+                       th:value="${#strings.listJoin(CartList.![getCourse().courseId + ':' + getCourse().courseName], ',')}">
+
+                <button type="submit" class="btn purchasing-button">Purchase</button>
+            </form>
+        </div>
+    </div>
+
+    <div id="overlay" class="overlay"></div>
+    <div style="width: 20%;height: 150px;" th:if="${param.message}"
+         th:class="${param.success == 'true'} ? 'popup success' : 'popup fail'"
+         id="popup">
+        <button style="color: black; font-size: 12px;" class="close-btn" onclick="closePopup()">✖</button>
+        <div class="icon" th:text="${param.success == 'true'} ? '✔' : '✖'"></div>
+        <p th:text="${param.message}"></p>
+    </div>
+<!--    &lt;!&ndash; RELATED COURSES &ndash;&gt;-->
+<!--    <div class="related-container cart-related-container">-->
+<!--        <div class="related-header">-->
+<!--            <p>Related courses</p>-->
+<!--        </div>-->
+<!--        <div class="course-container">-->
+<!--            <div class="course-card">-->
+<!--                <img src="" alt="Course image" class="course-image">-->
+<!--                <a class="course-title">Linear algebra and its applications</a>-->
+<!--                <p class="course-instructor">Nguyen Tung Anh</p>-->
+<!--                <p class="course-price">$ 99</p>-->
+<!--            </div>-->
+<!--            <div class="course-card">-->
+<!--                <img src="" alt="Course image" class="course-image">-->
+<!--                <a class="course-title">Linear algebra and its applications</a>-->
+<!--                <p class="course-instructor">Nguyen Tung Anh</p>-->
+
+<!--                <p class="course-price">$ 99</p>-->
+<!--            </div>-->
+<!--            <div class="course-card">-->
+<!--                <img src="" alt="Course image" class="course-image">-->
+<!--                <a class="course-title">Linear algebra and its applications</a>-->
+<!--                <p class="course-instructor">Nguyen Tung Anh</p>-->
+
+<!--                <p class="course-price">$ 99</p>-->
+<!--            </div>-->
+<!--            <div class="course-card">-->
+<!--                <img src="" alt="Course image" class="course-image">-->
+<!--                <a class="course-title">Linear algebra and its applications</a>-->
+<!--                <p class="course-instructor">Nguyen Tung Anh</p>-->
+
+<!--                <p class="course-price">$ 99</p>-->
+<!--            </div>-->
+<!--        </div>-->
+<!--    </div>-->
+</div>
+<div th:replace="~{/fragments/header_nav.html :: footer}"></div>
+</body>
+<script>
+    function updateWishListCount() {
+
+        let cartItems = document.querySelectorAll(".cart-item");
+        let count = cartItems.length; // Count the number of items
+
+
+        let cartHeader = document.querySelector(".cart-header.course-num");
+        if (cartHeader) {
+            cartHeader.textContent = count + (count === 1 ? " course" : " courses") + " in wish list";
+        }
+    }
+
+    function updateCartTotal() {
+        let totalPrice = 0;
+
+        document.querySelectorAll(".cart-item .related-course-price").forEach(priceElement => {
+            let priceText = priceElement.textContent.trim().replace("$", ""); // Remove "$" symbol
+            let price = parseFloat(priceText); // Convert to number
+            if (!isNaN(price)) {
+                totalPrice += price; // Sum up valid prices
+            }
+        });
+
+
+        let priceElement = document.querySelector(".cart-purchasing-section .price");
+        if (priceElement) {
+            priceElement.textContent = "$ " + totalPrice.toFixed(2);
+        }
+    }
+
+
+    document.addEventListener("DOMContentLoaded",()=>{
+        updateCartTotal();
+        updateWishListCount();
+     });
+        document.addEventListener("DOMContentLoaded", function () {
+        const userIcon = document.getElementById("user-icon");
+        const userPopup = document.getElementById("user-popup");
+
+        userIcon.addEventListener("click", ()=> {
+            userPopup.classList.toggle("show");
+        });
+
+        // Close the popup when clicking outside
+        document.addEventListener("click", function (event) {
+            if (!userPopup.contains(event.target) && !userIcon.contains(event.target)) {
+                userPopup.classList.remove("show");
+            }
+        });
+    });
+    document.addEventListener("DOMContentLoaded", function() {
+            let popup = document.getElementById("popup");
+            let overlay = document.getElementById("overlay");
+
+            if (popup) {
+                popup.style.display = "block";
+                overlay.style.display = "block"; // Show overlay
+            }
+
+            // Close when clicking outside the pop-up
+            overlay.addEventListener("click", closePopup);
+        });
+
+        function closePopup() {
+            let popup = document.getElementById("popup");
+            let overlay = document.getElementById("overlay");
+
+            if (popup) {
+                popup.style.display = "none";
+                overlay.style.display = "none"; // Hide overlay
+                window.history.replaceState({}, document.title, window.location.pathname); // Remove query params
+            }
+        }
+</script>
+</html>

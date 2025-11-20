@@ -1,0 +1,266 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.w3.org/1999/xhtml">
+<head>
+    <meta charset="UTF-8">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Course Details</title>
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/userHP.css}">
+    <link rel="stylesheet" th:href="@{/css/Header_Footer.css}">
+    <link rel="stylesheet" th:href="@{/css/course_overview.css}">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/4.7.0/css/font-awesome.min.css">
+</head>
+<body style="background-color: #f8f9fa;">
+<div th:replace="~{/fragments/header_nav.html :: headerNavCombo}"></div>
+<div style="padding-bottom: 5%;">
+    <!-- TEXT DESCRIPTION CONTAINER -->
+    <div class="description-container">
+        <!-- Category path to the course -->
+        <h3 class="path"><a th:text="${course.getCourseCategories[0].getCategory.getName}" href="CATEGORY"></a></h3>
+        <h3 class="course-name" th:text="${course.courseName}"></h3>
+        <p class="description" th:text="${course.courseDetail}"></p>
+        <p class="time">Status: Verified</p>
+    </div>
+
+
+    <!-- PURCHASING SECTION -->
+    <div class="purchasing-section">
+        <img class="logo" th:src="@{'/courseImg/' + ${course.courseImage}}" alt="">
+        <p th:text="'$' + ${course.price}" class="price"></p>
+        <!--        <a th:href="'/addToCart?courseId=' +'${course.courseId}' + '&' + '" class="btn purchasing-button">Add to cart</a>-->
+        <form th:action="@{/add-to-cart(courseId=${course.courseId})}" method="post">
+            <button type="submit" class="btn purchasing-button">Add to Cart</button>
+        </form>
+        <div class="button-container">
+            <form class="btn gift-button"
+                  th:action="@{/submit-order(amount=${#numbers.formatInteger(course.price, 0)}, orderInfo=${course.courseId}+':'+${course.courseName})}"
+                  th:method="post">
+                <button type="submit">Buy Now</button>
+            </form>
+            <form th:action="@{/add-to-wish-list(courseId=${course.courseId})}" class="btn favourite-button"
+                  method="post">
+                <button type="submit">
+                    <i class="fa-regular fa-heart"></i>
+                </button>
+            </form>
+        </div>
+        <div class="content-list">
+            <p>Content:</p>
+            <div class="list-element">
+                <i class="fa-solid fa-circle-play"></i>
+                <p th:text="${course.units.size()} + ' units'"></p>
+            </div>
+        </div>
+    </div>
+    <div id="overlay" class="overlay"></div>
+    <div style="width: 20%;height: 150px;" th:if="${param.message}"
+         th:class="${param.success[0] == 'true'} ? 'popup success' : 'popup fail'"
+         id="popup">
+        <button style="color: black; font-size: 12px;" class="close-btn" onclick="closePopup()">✖</button>
+        <div class="icon" th:text="${param.success[0] == 'true'} ? '✔' : '✖'"></div>
+        <p th:text="${param.message}"></p>
+    </div>
+    <!-- CONTENT TABLE -->
+    <div class="content-container">
+
+        <!-- Lecture videos section -->
+        <div class="content">
+            <div class="content-header">
+                Contents
+            </div>
+            <div class="content-element" th:if="${course.units.isEmpty()}">
+                <p>No contents created</p>
+            </div>
+            <div th:each="element : ${course.units}" class="content-element">
+                <div class="quiz-header">
+                    <p class="quiz-title" th:text="'Unit: ' + ${element.Description}"></p>
+                </div>
+                <div class="content-element" th:if="${element.video.isEmpty()}">
+                    <p>No video uploaded</p>
+                </div>
+                <div th:each="vid : ${element.video}" class="element">
+                    <i class="fa-solid fa-circle-play"></i>
+                    <div class="content-detail">
+                        <p th:text="${vid.description}"></p>
+                        <p th:text="${vid.length}"></p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- TUTOR INFORMATION -->
+    <div class="tutor-information-container">
+        <div class="tutor-header">
+            <p>Tutor</p>
+        </div>
+        <div class="tutor-information">
+            <div class="img">
+                <p th:text="${tutor.user.fullName}" class="name"></p>
+                <img class="avatar"
+                     src="https://c8.alamy.com/comp/2E2PJKR/vector-logo-of-a-tutor-educational-courses-2E2PJKR.jpg"
+                     alt="">
+            </div>
+            <div class="tutor-description">
+                <p th:text="${tutor.tutorDescribtion}"></p>
+                <p>
+                    <strong>Contact:</strong>
+                    <span th:text="${tutor.getUser.getUserSensitiveInformation != null ? tutor.getUser.getUserSensitiveInformation.getEmail : 'N/A'}"></span>
+                </p>
+
+                <ul style="padding: 0">
+                    <p style="padding: 0"><strong style="padding: 0">Some courses:</strong></p>
+                    <li style="padding-block: 1%;" th:each="teach, iterStat : ${tutor.getTeaches}"
+                        th:if="${iterStat.index < 4}">
+                        <a th:href="@{course-detail(courseId=${teach.getCourse.courseId})}"
+                           th:text="${teach.getCourse.courseName}"></a>
+                    </li>
+                </ul>
+            </div>
+        </div>
+    </div>
+
+    <div id="reviews" class="reviews">
+        <div class="review-header">
+            <h2>Review and rating</h2>
+            <button onclick="openReviewPopup()" class="modal-btn">Write a Review</button>
+        </div>
+        <div style="display: block;" class="quiz-card" th:if="${reviews.isEmpty()}">
+            <p>No review yet</p>
+        </div>
+        <div class="reviews-container">
+            <div style=" display: block;" th:each="review : ${reviews}" class="quiz-card">
+                <p><strong th:text="${review.user.fullName}"></strong></p>
+                <p><strong>Rating:</strong> <span th:text="${review.star}"></span>⭐</p>
+                <p><strong>Content:</strong> <span th:text="${review.content}"></span></p>
+            </div>
+        </div>
+    </div>
+    <div id="reviewModal" class="review-modal">
+        <div class="modal-content">
+            <span class="review-close-btn" onclick="closeReviewPopup()">&times;</span>
+            <h2>Submit Your Review</h2>
+
+            <form style="width: 80%; justify-content: center; display: flex; flex-direction: column;"
+                  th:action="@{/submit-review(courseId=${course.courseId})}+'#reviews'" th:object="${reviewDTO}"
+                  method="post">
+                <div class="form-group">
+                    <label for="rating">Rating:</label>
+                    <select id="rating" th:field="*{star}" required>
+                        <option value="">Select a Rating</option>
+                        <option value="1">⭐</option>
+                        <option value="2">⭐⭐</option>
+                        <option value="3">⭐⭐⭐</option>
+                        <option value="4">⭐⭐⭐⭐</option>
+                        <option value="5">⭐⭐⭐⭐⭐</option>
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="comment">Your Review:</label>
+                    <textarea class="review-textarea" id="comment" th:field="*{content}"
+                              placeholder="Write your review here..."
+                              required></textarea>
+                </div>
+
+                <input type="hidden" th:field="*{courseId}"/>
+
+                <button type="submit" class="submit-btn">Submit Review</button>
+            </form>
+        </div>
+    </div>
+    <!-- RELATED COURSES -->
+    <div class="related-container">
+        <div class="related-header">
+            <p>Related courses</p>
+        </div>
+        <div class="quiz-card" th:if="${relatedCourses.isEmpty()}">
+            <p>No related courses</p>
+        </div>
+        <div class="course-container">
+            <div class="course-card" th:each="relatedCourse : ${relatedCourses}">
+                <img th:src="@{'/courseImg/' + ${relatedCourse.courseImage}}" alt="Course image" class="course-image">
+                <a th:href="@{/course-detail(courseId=${relatedCourse.courseId})}" class="course-title"
+                   style="font-size: 16px;" th:text="${relatedCourse.courseName}"></a>
+                <p class="course-instructor" th:text="${relatedCourse.teaches[0].tutor.user.fullName}"></p>
+                <p class="course-price" th:text="'$ '+${relatedCourse.price}"></p>
+            </div>
+        </div>
+    </div>
+</div>
+<div th:replace="~{/fragments/header_nav.html :: footer}"></div>
+</body>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const purchasingSection = document.querySelector(".purchasing-section");
+        const navBar = document.querySelector("nav"); // Adjust this to match your navigation bar selector
+
+    window.addEventListener("scroll", function () {
+        let navBottom = navBar.offsetTop + navBar.offsetHeight;
+        let scrollY = window.scrollY;
+
+        if (scrollY > navBottom) {
+            purchasingSection.style.position = "fixed";
+            purchasingSection.style.top = "0"; // Add some spacing from the top
+        } else {
+            purchasingSection.style.position = "absolute";
+            purchasingSection.style.top = navBottom + "px"; // Stay below the navbar
+        }
+    });
+});
+    function openReviewPopup() {
+            document.getElementById("reviewModal").style.display = "flex";
+        }
+
+        function closeReviewPopup() {
+            document.getElementById("reviewModal").style.display = "none";
+        }
+
+        // Close modal if user clicks outside of it
+        window.onclick = function(event) {
+            let modal = document.getElementById("reviewModal");
+            if (event.target === modal) {
+                modal.style.display = "none";
+            }
+        };
+    document.addEventListener("DOMContentLoaded", function () {
+        const userIcon = document.getElementById("user-icon");
+        const userPopup = document.getElementById("user-popup");
+
+        userIcon.addEventListener("click", ()=> {
+            userPopup.classList.toggle("show");
+        });
+
+        // Close the popup when clicking outside
+        document.addEventListener("click", function (event) {
+            if (!userPopup.contains(event.target) && !userIcon.contains(event.target)) {
+                userPopup.classList.remove("show");
+            }
+        });
+    });
+    document.addEventListener("DOMContentLoaded", function() {
+            let popup = document.getElementById("popup");
+            let overlay = document.getElementById("overlay");
+
+            if (popup) {
+                popup.style.display = "block";
+                overlay.style.display = "block"; // Show overlay
+            }
+
+            // Close when clicking outside the pop-up
+            overlay.addEventListener("click", closePopup);
+        });
+
+        function closePopup() {
+            let popup = document.getElementById("popup");
+            let overlay = document.getElementById("overlay");
+
+            if (popup) {
+                popup.style.display = "none";
+                overlay.style.display = "none"; // Hide overlay
+                window.history.replaceState({}, document.title, window.location.pathname); // Remove query params
+            }
+        }
+</script>
+</html>

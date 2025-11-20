@@ -1,0 +1,117 @@
+body {
+    font-family: Arial, sans-serif;
+    margin: 0;
+    padding: 0;
+    background: #f9f9f9;
+}
+
+.course-wrapper {
+    display: flex;
+    max-width: 1200px;
+    margin: 20px auto;
+    gap: 20px;
+}
+
+.left-panel {
+    flex: 3;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+.right-sidebar {
+    flex: 1.3;
+    background: white;
+    padding: 15px;
+    border-radius: 8px;
+    height: fit-content;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+}
+
+iframe {
+    width: 100%;
+    height: 360px;
+    border-radius: 8px;
+}
+
+.tabs {
+    display: flex;
+    margin-top: 15px;
+    border-bottom: 1px solid #ddd;
+}
+
+.tabs button {
+    flex: 1;
+    background: none;
+    border: none;
+    padding: 10px 0;
+    font-weight: bold;
+    cursor: pointer;
+    border-bottom: 3px solid transparent;
+}
+
+.tabs button.active {
+    color: #007bff;
+    border-bottom-color: #007bff;
+}
+
+.note-section {
+    margin-top: 15px;
+}
+
+.note-section input {
+    width: 80%;
+    padding: 8px;
+    margin-right: 5px;
+    border: 1px solid #ccc;
+    border-radius: 6px;
+}
+
+.note-section button {
+    background-color: #007bff;
+    color: white;
+    border: none;
+    padding: 8px;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.note {
+    background: #f1f1f1;
+    padding: 10px;
+    margin-top: 10px;
+    border-left: 4px solid #007bff;
+    border-radius: 4px;
+}
+
+.note .timestamp {
+    font-weight: bold;
+    margin-right: 6px;
+}
+
+.section-list {
+    list-style: none;
+    padding-left: 0;
+}
+
+.section-list > li {
+    margin-bottom: 15px;
+}
+
+.section-list strong {
+    display: block;
+    margin-bottom: 8px;
+    font-size: 15px;
+    color: #333;
+}
+
+.section-list ul {
+    list-style: none;
+    padding-left: 15px;
+}
+
+.section-list li {
+    font-size: 14px;
+    margin-bottom: 5px;
+}

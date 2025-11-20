@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="en" xmlns:th="http://www.thymeleaf.org">
+<head>
+    <title>Tutor Dashboard</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <link rel="stylesheet" th:href="@{/css/style.css}">
+    <link rel="stylesheet" th:href="@{/css/userHP.css}">
+    <link rel="stylesheet" th:href="@{/css/Header_Footer.css}">
+    <link rel="stylesheet" th:href="@{/css/course_overview.css}">
+</head>
+<body style="background-color: #f8f9fa;">
+<div th:replace="~{/fragments/header_nav.html :: headerNavCombo}"></div>
+<div class="unit-detail-container">
+
+    <div class="unit-header" style="display: flex;justify-content: space-between;">
+        <h1 class="unit-title">Dashboard</h1>
+        <button class="dashboard-button"
+                id="addBtn">Add Course
+        </button>
+    </div>
+    <p style="margin-inline: 4%;" class="quiz-card" th:if="${courses.isEmpty()}">No course created</p>
+    <div class="dashboard-course-item" th:each="course : ${courses}">
+        <div class="quiz-info">
+            <a class="quiz-title" th:href="@{/tutor/course/{courseId}/detail(courseId=${course.courseId})}"
+              th:text="${course.courseName}"></a>
+            <div class="quiz-meta">
+                <span class="quiz-questions" th:text="${course.units.size()} + ' units'"></span>
+            </div>
+        </div>
+        <div class="dashboard-btn-container">
+            <button id="editBtn" class="item-btn" th:href="@{/tutor/course/{id}/edit(id=${course.courseId})}">
+                Edit
+            </button>
+            <form th:action="@{/tutor/course/delete(courseId=${course.courseId})}" method="post"
+                  style="display:inline;">
+                <button class="item-btn" type="submit" onclick="return confirm('Are you sure?')">Delete</button>
+            </form>
+        </div>
+        <div class="edit-modal" id="editModal">
+            <div class="modal-content">
+                <span class="close" id="closeEditModal">x</span>
+                <h3>Edit Course</h3>
+
+
+                <form class="edit-form" th:action="@{/tutor/course/edit}" th:object="${courseDTO}" method="post" enctype="multipart/form-data">
+                    <input type="hidden" name="courseId" th:value="${course.courseId}">
+
+                    <label>Course name:</label>
+                    <input type="text" name="courseName" th:field="*{courseName}" autocomplete="off" required><br>
+
+                    <label>Description:</label>
+                    <input type="text" name="courseDetail" th:field="*{courseDetail}" autocomplete="off" required><br>
+
+                    <label>Price:</label>
+                    <input type="number" name="price" th:field="*{price}" autocomplete="off" required><br>
+
+                    <div class="form-group">
+                        <label for="courseImage">Course Image</label>
+                        <input type="file" class="form-control" id="courseImage" name="courseImage" th:field="*{courseImage}" required>
+                        <small th:if="${course.courseImage} != null">Current image: <span th:text="${course.courseImage}"></span></small>
+                        <small class="text-danger" th:if="${error} != null" th:text="${error}"></small>
+                    </div>
+
+                    <button type="submit" class="save-btn">Save Changes</button>
+                </form>
+            </div>
+        </div>
+    </div>
+    <div class="edit-modal" id="addModal">
+        <div class="modal-content">
+            <span class="close" id="closeAddModal">&times;</span>
+            <h3>Add course</h3>
+
+            <form class="edit-form" th:action="@{/tutor/course}" th:object="${courseDTO}" method="post" enctype="multipart/form-data">
+                <label>Course name:</label>
+                <input type="text" name="courseName" th:field="*{courseName}" autocomplete="off"><br>
+
+                <label>Description:</label>
+                <input type="text" name="courseDetail" th:field="*{courseDetail}" autocomplete="off"><br>
+
+                <label>Price:</label>
+                <input type="number" name="price" th:field="*{price}" autocomplete="off"><br>
+
+                <label>Category:</label>
+                <select name="categoryIds" multiple class="custom-select">
+                    <option th:each="category : ${categories}" th:value="${category.categoryId}"
+                            th:text="${category.name}"></option>
+                </select>
+
+                <div class="form-group">
+                    <label for="courseImage">Course Image</label>
+                    <input type="file" class="form-control" id="courseImage" name="courseImage" th:field="*{courseImage}">
+                    <small class="text-danger" th:if="${error} != null" th:text="${error}"></small>
+                </div>
+
+                <br>
+
+                <button type="submit" class="save-btn" autocomplete="off">Save</button>
+            </form>
+        </div>
+    </div>
+</div>
+<div th:replace="~{/fragments/header_nav.html :: footer}"></div>
+</body>
+<script>
+    document.addEventListener("DOMContentLoaded", function () {
+        const userIcon = document.getElementById("user-icon");
+        const userPopup = document.getElementById("user-popup");
+
+        userIcon.addEventListener("click", ()=> {
+            userPopup.classList.toggle("show");
+        });
+
+
+        document.addEventListener("click", function (event) {
+            if (!userPopup.contains(event.target) && !userIcon.contains(event.target)) {
+                userPopup.classList.remove("show");
+            }
+        });
+    });
+
+    const addModal = document.getElementById("addModal");
+   const openAddBtn = document.getElementById("addBtn");
+   const closeAddBtn = document.getElementById("closeAddModal");
+
+   openAddBtn.onclick = () => addModal.style.display = "flex";
+   closeAddBtn.onclick = () => addModal.style.display = "none";
+
+    const editModal = document.getElementById("editModal");
+    const openEditBtns = document.querySelectorAll("#editBtn");
+    const closeEditBtn = document.getElementById("closeEditModal");
+
+
+openEditBtns.forEach((btn) => {
+    btn.addEventListener("click", () => {
+        editModal.style.display = "flex";
+    });
+    closeEditBtn.onclick = () => editModal.style.display = "none";
+});
+
+
+</script>
+</html>
